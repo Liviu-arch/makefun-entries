@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols worth farming next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="pulse" aria-hidden="true"></div>
+    <div>
+      <h1>Token Radar</h1>
+      <p class="tag">Pre-token protocols ranked by implied value, with the farm plan for each. Which one is worth farming next, and what exactly do you do?</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section class="spot" id="spotlight" aria-label="Top three"></section>
+
+<section class="controls" aria-label="Filters">
+  <input id="q" type="search" placeholder="Search protocol, category, chain..." aria-label="Search">
+  <select id="cat" aria-label="Category"></select>
+  <select id="chain" aria-label="Chain"></select>
+  <label class="chk"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+  <label class="minv">Min implied
+    <select id="minv" aria-label="Minimum implied value">
+      <option value="0">any</option>
+      <option value="1000000">$1M+</option>
+      <option value="10000000">$10M+</option>
+      <option value="50000000">$50M+</option>
+      <option value="100000000">$100M+</option>
+    </select>
+  </label>
+  <span class="count" id="count"></span>
+</section>
+
+<main class="layout">
+  <div class="tablewrap">
+    <table id="board">
+      <thead><tr>
+        <th data-k="rank">#</th>
+        <th data-k="name">Protocol</th>
+        <th data-k="category">Category</th>
+        <th data-k="tvl_usd">TVL</th>
+        <th data-k="change_7d">7d</th>
+        <th data-k="age_days">Age</th>
+        <th data-k="implied_value_usd">Implied value</th>
+        <th>Signal</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>No protocol matches those filters. Loosen one and the radar fills back in.</p>
+  </div>
+  <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
+</main>
+
+<section class="model" id="model"></section>
+<section class="live" id="live"></section>
+
+<footer>
+  <p>Every protocol on this board records no token in the snapshot. That is a record, not a promise: a protocol listed here may never launch one. Implied value is this radar's model claim, never a market price. Farm only capital you can afford to leave deployed, and claim only through links a protocol publishes itself.</p>
+  <p id="src"></p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
