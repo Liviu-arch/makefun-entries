@@ -70,3 +70,109 @@ ol.farm li{margin:8px 0;color:#d6e2f2;font-size:14px}
 footer{color:var(--faint);font-size:13px;margin-top:18px}
 .empty{padding:18px;color:var(--dim)}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}.spot{grid-template-columns:1fr}.detail{position:static;max-height:none}}
+
+.howto{margin:14px 0 4px;padding:12px 16px;border:1px solid #1d2b3a;border-radius:12px;background:#0d1622;color:#b9c9d8;font-size:14px;line-height:1.55}
+.howto b{color:#3ddc97}
+.card .farmline{color:#f5b04c;font-size:13px;margin-top:8px}
+.ivlab{font-size:13px;color:#8fa6bb;font-weight:600}
+.chip.tier-surging{background:#0f3d2e;color:#3ddc97;border-color:#1d6b4f}
+.chip.tier-rising{background:#123324;color:#7ee2b8;border-color:#1d5c40}
+.chip.tier-steady{background:#16222f;color:#b9c9d8;border-color:#24384d}
+.chip.tier-cooling{background:#3d1a1a;color:#ff9c9c;border-color:#6b2d2d}
+.chip.tier-untracked{background:#22262e;color:#9aa7b4;border-color:#333a44}
+th[data-k]{cursor:pointer;user-select:none}
+ol.farm{list-style:none;padding:0;margin:8px 0}
+ol.farm li{display:flex;gap:10px;padding:9px 0;border-top:1px solid #16222f;font-size:13.5px;line-height:1.5;color:#d5e2ee}
+.fnum{flex:0 0 22px;height:22px;border-radius:50%;background:#123324;color:#3ddc97;font-weight:700;text-align:center;line-height:22px;font-size:12px}
+.fmeta{color:#8fa6bb;font-size:12.5px;margin-top:3px}
+.fmeta b{color:#f5b04c}
+.detail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+
+/* radar-4: analytics band, density/readiness, peers, risks, full detail */
+.analytics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 2px}
+.apanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.apanel h3{margin:0 0 7px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.abar{display:grid;grid-template-columns:126px 1fr auto;gap:8px;align-items:center;font-size:12px;margin:2.5px 0}
+.abar .alab{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .track{height:8px;background:#0a101c;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.abar .fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.abar b{color:var(--dim);font-weight:600;font-size:11.5px;white-space:nowrap}
+.anote{color:var(--faint);font-size:12px;margin:7px 0 0;line-height:1.45}
+.ivbar{height:5px;background:#0a101c;border-radius:99px;margin-top:4px;overflow:hidden;max-width:110px}
+.ivbar div{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.verdict{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px;margin-right:6px;border:1px solid var(--line)}
+.v-farm{background:#0f3d2e;color:var(--acc);border-color:#1d6b4f}
+.v-watch{background:#2a2113;color:var(--warn);border-color:#5c451c}
+.v-skip{background:#331818;color:#ff9a9a;border-color:#6b2a2a}
+.rdy{display:inline-block;min-width:34px;text-align:center;border-radius:8px;padding:2px 7px;font-weight:700;font-size:13px;border:1px solid var(--line)}
+.rdy-hi{background:#0f3d2e;color:var(--acc);border-color:#1d6b4f}
+.rdy-mid{background:#16222f;color:#b9c9d8}
+.rdy-lo{background:#2a2113;color:var(--warn);border-color:#5c451c}
+.barnote{color:var(--faint);font-size:12px;margin:1px 0 7px 118px;line-height:1.45}
+table.peers{font-size:13px;margin:4px 0}
+table.peers th{cursor:default;padding:7px 9px}
+table.peers td{padding:6px 9px}
+ul.risks{margin:6px 0;padding-left:18px;color:#f3c9a8;font-size:13.5px;line-height:1.55}
+ul.risks li{margin:5px 0}
+.tiers{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.tiers span{background:#0a101c;border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:13px;color:var(--dim)}
+.tiers b{color:var(--acc)}
+.fulldetail{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0}
+.fulldetail h2{margin:0 0 2px;font-size:26px}
+.fulldetail .iv{font-size:30px;color:var(--acc);font-weight:800}
+.fulldetail h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.fullgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.backlink{margin:0 0 10px;font-size:14px}
+body.detailmode .layout,body.detailmode .controls,body.detailmode .spot,body.detailmode .analytics{display:none}
+/* compact header + spotlight so the board dominates the first frame */
+body{padding-top:16px}
+h1{font-size:26px}
+.stat{padding:8px 12px;min-width:118px}
+.stat b{font-size:18px}
+.spot{margin:14px 0 4px}
+.card{padding:13px 15px}
+.card h3{font-size:18px}
+.card .iv{font-size:22px}
+.card p{font-size:12.5px}
+.card .why{font-size:12.5px;padding:8px 10px}
+.howto{margin:10px 0 2px;padding:10px 14px;font-size:13.5px}
+td{padding:7px 10px}
+.controls{margin:12px 0 10px;padding:8px 10px}
+.model h3{margin:16px 0 6px;font-size:15px}
+@media (max-width:1100px){.analytics{grid-template-columns:1fr}.fullgrid{grid-template-columns:1fr}.barnote{margin-left:0}}
+/* radar-5: value bands, method view, keyboard nav, tabular numbers */
+table{font-variant-numeric:tabular-nums}
+.views{display:flex;gap:16px;align-items:center;margin:8px 0 2px;font-size:13.5px}
+.views a{color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel)}
+.views a:hover{border-color:var(--acc2)}
+.views .keys{color:var(--faint);margin-left:auto}
+.views kbd{background:#0a101c;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-family:inherit;font-size:12px;color:var(--dim)}
+.band{color:var(--acc2);font-size:13px;margin:4px 0 2px}
+.card .band{font-size:12.5px;margin:2px 0}
+.covlist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.covlist span{background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12.5px;color:var(--ink)}
+body.methodmode .layout,body.methodmode .controls,body.methodmode .spot,body.methodmode .analytics,body.methodmode .fulldetail,body.methodmode .howto{display:none}
+body.methodmode .model table.peers td{padding:4px 9px}
+body.methodmode .model{padding:16px 20px}
+body.methodmode .model{margin-top:6px}
+tr.sel td{background:#12233d}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+
+/* radar-6: top calls, scatter, expected value, flags, set-aside accounting */
+.spothead{grid-column:1/-1;margin:0 0 2px;font-size:15px}
+.apanel.wide{grid-column:1/-1}
+.scatter{width:100%;height:auto;display:block}
+.scatter .grid{stroke:#1d2a42;stroke-width:1}
+.scatter .axlab{fill:var(--faint);font-size:11px}
+.scatter .dotlab{fill:#e8eef7;font-size:11px;font-weight:600}
+.badge.flag{color:#f5b04c;border-color:#f5b04c}
+.evcell{color:#3ddc97;font-weight:600;white-space:nowrap}
+.evline{color:var(--dim);font-size:13px;margin:4px 0}
+.evline b{color:#3ddc97}
+.thesis{background:#0d1626;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:10px 12px;line-height:1.55;font-size:13.5px}
+.aside{margin:18px 0}
+.aside table{width:100%;border-collapse:collapse;font-size:12.5px}
+.aside th,.aside td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.aside th{color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+body.analyticsmode .spot,body.analyticsmode .howto{display:none}
+body.boardmode .analytics{display:none}

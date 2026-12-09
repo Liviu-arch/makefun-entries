@@ -12,19 +12,34 @@
     <div class="pulse" aria-hidden="true"></div>
     <div>
       <h1>Token Radar</h1>
-      <p class="tag">Pre-token protocols ranked by implied value, with the farm plan for each. Which one is worth farming next, and what exactly do you do?</p>
+      <p class="tag">Pre-token protocols ranked by expected value — launch value × fitted token odds — with a costed farm verdict for each. Which one is worth farming next, and what exactly do you do?</p>
     </div>
   </div>
   <div class="stats" id="stats"></div>
 </header>
 
-<section class="spot" id="spotlight" aria-label="Top three"></section>
+<nav class="views" aria-label="Views">
+  <a href="#view=board">Board</a>
+  <a href="#view=analytics">Analytics</a>
+  <a href="#view=aside">Set aside, with reasons</a>
+  <a href="#view=method">Method &amp; coverage proof</a>
+  <span class="keys">Keys: <kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> move · <kbd>Enter</kbd> detail · <kbd>Esc</kbd> back</span>
+</nav>
+
+<section class="howto" id="howto" aria-label="How implied value works"></section>
+
+<section class="spot" id="spotlight" aria-label="Top calls by expected value"></section>
+
+<section class="analytics" id="analytics" aria-label="Board analytics"></section>
+
+<section class="fulldetail" id="fulldetail" aria-label="Protocol full detail" hidden></section>
 
 <section class="controls" aria-label="Filters">
   <input id="q" type="search" placeholder="Search protocol, category, chain..." aria-label="Search">
   <select id="cat" aria-label="Category"></select>
   <select id="chain" aria-label="Chain"></select>
   <label class="chk"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+  <label class="chk"><input id="earlyOnly" type="checkbox"> Early finds only</label>
   <label class="minv">Min implied
     <select id="minv" aria-label="Minimum implied value">
       <option value="0">any</option>
@@ -45,10 +60,12 @@
         <th data-k="name">Protocol</th>
         <th data-k="category">Category</th>
         <th data-k="tvl_usd">TVL</th>
-        <th data-k="change_7d">7d</th>
+        <th data-k="change_7d">7d · tier · %ile</th>
         <th data-k="age_days">Age</th>
-        <th data-k="implied_value_usd">Implied value</th>
-        <th>Signal</th>
+        <th data-k="implied_value_usd">Expected value</th>
+        <th data-k="launch_value_usd">Launch value × odds</th>
+        <th data-k="density_per_1m">Density</th>
+        <th data-k="readiness">Ready</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -58,6 +75,7 @@
 </main>
 
 <section class="model" id="model"></section>
+<section class="aside" id="aside"></section>
 <section class="live" id="live"></section>
 
 <footer>
