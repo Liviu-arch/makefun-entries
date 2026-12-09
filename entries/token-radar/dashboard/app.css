@@ -176,3 +176,27 @@ tr.sel td{background:#12233d}
 .aside th{color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
 body.analyticsmode .spot,body.analyticsmode .howto{display:none}
 body.boardmode .analytics{display:none}
+
+/* radar-9: farm-now strip, tier economics, exit triggers, scannable self-check */
+.howline{margin:3px 0}
+.howline b{color:#3ddc97}
+.farmnow{margin:10px 0 0}
+.farmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.farmcard{background:linear-gradient(160deg,#0e2418,var(--panel));border:1px solid #1e4d33;border-radius:14px;padding:10px 13px;cursor:pointer}
+.farmcard:hover{border-color:var(--acc)}
+.farmcard .rk{font-size:11.5px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.farmcard h3{margin:2px 0 1px;font-size:17px}
+.farmcard p{margin:4px 0 0;color:var(--dim);font-size:12px;line-height:1.4}
+.farmcard .farmbig{color:var(--ink);font-size:13px}
+.farmcard .farmbig b{color:var(--acc)}
+.exitline{color:#f5b04c;font-size:12.5px;margin-top:8px;line-height:1.45}
+.card .exitline{margin-top:6px}
+table.tiers{margin:8px 0 4px}
+/* keep board rows in the first frame: tighter cover blocks */
+.howto{font-size:13px;line-height:1.45;padding:8px 13px}
+.spot{margin:10px 0 2px}
+.card{padding:11px 13px}
+.card .why{padding:6px 9px}
+.controls{margin:8px 0}
+@media (max-width:1000px){.farmgrid{grid-template-columns:1fr}}
+body.detailmode .farmnow,body.methodmode .farmnow,body.analyticsmode .farmnow{display:none}

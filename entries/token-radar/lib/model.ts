@@ -1,4 +1,7 @@
-// Token Radar model v8 ("radar-8"): snapshot in, ranked pre-token board out.
+// Token Radar model v9 ("radar-9"): snapshot in, ranked pre-token board out.
+// Radar-9 keeps the radar-8 pricing and odds math byte-for-byte; it only exposes
+// the farm gas budget and plan hours per row so the dashboard can price every
+// capital tier, not just the starter tier.
 //
 // The question the board answers: which protocol that records no token yet is worth
 // farming next, and what exactly do I do about it? The board ranks by expected
@@ -148,7 +151,7 @@ export const VALUE_CANDIDATES: { name: string; growth_weight: number; maturity_f
   { name: 'growth 1.65, longevity 0.75-1.00 over 365d', growth_weight: 1.65, maturity_floor: 0.75, maturity_range: 0.25, maturity_days: 365 },
 ];
 
-export const MODEL_VERSION = 'radar-8';
+export const MODEL_VERSION = 'radar-9';
 export const LIVE_ROWS = 24;
 
 export interface BoardRow {
@@ -211,6 +214,8 @@ export interface RadarRow {
   farm_ev_usd: number;
   farm_net_per_hour: number;
   farm_verdict: string;
+  farm_gas_usd: number;
+  farm_hours: number;
   watchlist: boolean;
   multiple: number;
   peer_count: number;
@@ -1541,6 +1546,8 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       farm_ev_usd: verdict.farmEv,
       farm_net_per_hour: verdict.netPerHour,
       farm_verdict: verdict.verdict,
+      farm_gas_usd: verdict.gasBudget,
+      farm_hours: verdict.hours,
       watchlist: r.watchlist,
       multiple: r.model.category_multiple,
       peer_count: r.model.peer_count,

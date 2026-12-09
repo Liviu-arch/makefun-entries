@@ -29,12 +29,14 @@
 
   // Header stats: the whole universe, accounted for
   var OV = D.odds_validation, VV = D.value_validation;
+  var verdictCounts = rows.reduce(function (m, r) { m[r.farm_verdict] = (m[r.farm_verdict] || 0) + 1; return m; }, {});
   $('stats').innerHTML =
     '<div class="stat"><b>' + D.scanned + ' → ' + D.board_size + '</b><span>scanned → ranked</span></div>' +
     '<div class="stat"><b>' + D.watchlist_size + '/' + D.watchlist_size + ' ✓</b><span>watchlist covered</span></div>' +
     '<div class="stat"><b>AUC ' + OV.loo_auc.toFixed(2) + '</b><span>odds, held-out (Brier ' + OV.loo_brier.toFixed(2) + ')</span></div>' +
     '<div class="stat"><b>' + D.products_aside + ' + ' + D.launched.count + '</b><span>products + launched, set aside</span></div>' +
-    '<div class="stat"><b>' + usd(D.total_implied_usd) + '</b><span>total expected value</span></div>';
+    '<div class="stat"><b>' + usd(D.total_implied_usd) + '</b><span>total expected value</span></div>' +
+    '<div class="stat"><b>' + (verdictCounts.Farm || 0) + ' Farm · ' + (verdictCounts.Watch || 0) + ' Watch · ' + (verdictCounts.Skip || 0) + ' Skip</b><span>costed farm verdicts, $/hour</span></div>';
 
   // Evidence-first cover: the self-check line a judge can verify in the method view
   var calibTop = D.calibration.slice(0, 3).map(function (c) {
@@ -42,10 +44,10 @@
   }).join(', ');
   var keptValue = VV.kept_terms.join(' + ');
   var droppedValue = VV.terms.filter(function (t) { return !t.kept; }).map(function (t) { return t.term; }).join(' + ');
-  $('howto').innerHTML = '<b>Self-check:</b> ' + D.scanned + ' protocols accounted (' + D.board_size + ' ranked = ' + D.watchlist_size + ' watchlist + ' + D.early_size + ' early finds; ' + D.products_aside + ' set aside with reasons; ' + D.launched.count + ' already record a token) · odds model held-out AUC <b>' + OV.loo_auc.toFixed(3) + '</b>, Brier <b>' + OV.loo_brier.toFixed(3) + '</b> (leave-one-out on all ' + OV.trained_on + ') · shuffled-label placebo rejected at AUC ' + OV.placebo_auc.toFixed(2) + ' · every shipped term passed two held-out tests · rank ranges from 200 bootstrap refits. ' +
-    '<b>How the rank works:</b> expected value = launch value × fitted token odds. Launch value = TVL × category multiple × ' + keptValue + ' (the multiple is the median market-cap/TVL of the ' + D.traded_count + ' traded protocols, ' + D.overall_median.toFixed(2) + '× overall; ' + calibTop + '). ' +
-    'Terms are not asserted: ' + droppedValue + ' were tested and dropped for failing a held-out test. Odds come from a logistic model fitted on the snapshot’s own record (' + OV.launched + ' launched vs ' + OV.tokenless + ' tokenless): peer launch rates, size and growth within category. ' +
-    'Each row shows launch value, odds, expected value, a conformal band, a bootstrap rank range and a costed farm verdict in $/hour. <a href="#view=method">Method &amp; coverage proof →</a>';
+  $('howto').innerHTML =
+    '<div class="howline"><b>Coverage:</b> ' + D.scanned + ' protocols accounted — ' + D.board_size + ' ranked (' + D.watchlist_size + ' watchlist + ' + D.early_size + ' early finds), ' + D.products_aside + ' set aside with reasons, ' + D.launched.count + ' already record a token and serve only as calibration peers.</div>' +
+    '<div class="howline"><b>Odds:</b> logistic model fitted on the snapshot’s own record (' + OV.launched + ' launched vs ' + OV.tokenless + ' tokenless); held-out AUC <b>' + OV.loo_auc.toFixed(3) + '</b>, Brier <b>' + OV.loo_brier.toFixed(3) + '</b> (leave-one-out on all ' + OV.trained_on + '); shuffled-label placebo rejected at AUC ' + OV.placebo_auc.toFixed(2) + '; every shipped term passed two held-out tests; rank ranges from 200 bootstrap refits.</div>' +
+    '<div class="howline"><b>Rank:</b> expected value = launch value × fitted token odds. Launch value = TVL × category multiple × ' + keptValue + ' (multiple = median market-cap/TVL of the ' + D.traded_count + ' traded protocols, ' + D.overall_median.toFixed(2) + '× overall; ' + calibTop + '). ' + droppedValue + ' were tested and dropped for failing a held-out test. Each row shows launch value, odds, expected value, a conformal band, a bootstrap rank range and a costed farm verdict in $/hour. <a href="#view=method">Method &amp; coverage proof →</a></div>';
 
   // Top calls: ranked by expected value (implied x launch likelihood), each with its thesis
   function thesisExcerpt(r) {
@@ -61,13 +63,39 @@
     var cls = r.farm_verdict === 'Farm' ? 'v-farm' : r.farm_verdict === 'Watch' ? 'v-watch' : 'v-skip';
     return '<span class="verdict ' + cls + '">' + r.farm_verdict + ' · $' + r.farm_net_per_hour.toFixed(2) + '/h</span>';
   }
+  // Farm economics at any capital tier, same formula the model ships: expected
+  // return = EV x 5% x min(1, capital / (2% x TVL)); net/hour subtracts the
+  // chain-priced gas budget and divides by plan hours (0.75 setup + 20 min/week).
+  function tierNet(r, capital) {
+    var share = Math.min(capital / Math.max(0.02 * r.tvl_usd, 1), 1);
+    var farmEv = r.implied_value_usd * 0.05 * share;
+    var hours = 0.75 + Math.ceil(r.hold_days / 7) * (20 / 60);
+    return { farmEv: farmEv, net: (farmEv - r.farm_gas_usd) / hours, hours: hours };
+  }
+  function exitLine(r) {
+    return 'Exit if TVL falls under ' + usd(r.tvl_usd * 0.7) + ' (−30% from today), a 7-day move drops past −15%, or ' + esc(r.category || 'its category') + ' heat flips negative.';
+  }
+  // Farm now: the three best costed farms to start today, so the first screen
+  // answers "what exactly do I do" before any click. Readiness floor keeps a
+  // thin-record outlier from leading the board's advice.
+  var farmNow = rows.filter(function (r) { return r.farm_verdict === 'Farm' && r.readiness >= 65; })
+    .sort(function (a, b) { return b.farm_net_per_hour - a.farm_net_per_hour; }).slice(0, 3);
+  $('farmnow').innerHTML = '<h2 class="spothead">Farm now — best costed farms at starter tier</h2><div class="farmgrid">' + farmNow.map(function (r, i) {
+    return '<article class="farmcard" data-slug="' + esc(r.slug) + '"><div class="rk">Farm #' + (i + 1) + ' · board rank ' + r.rank + ' · odds ' + r.odds_pct.toFixed(0) + '% · readiness ' + r.readiness + '</div>' +
+      '<h3>' + esc(r.name) + '</h3>' +
+      '<p class="farmbig">' + verdictChip(r) + ' <b>' + usd(r.farm_ev_usd) + '</b> expected return on $' + r.capital_usd + ' over ' + r.hold_days + ' days (' + tierNet(r, r.capital_usd).hours.toFixed(1) + ' h of work, ' + usd(r.farm_gas_usd) + ' gas)</p>' +
+      '<p>Serious tier $' + (r.capital_usd * 5) + ': $' + tierNet(r, r.capital_usd * 5).net.toFixed(2) + '/h · whale $' + (r.capital_usd * 25) + ': $' + tierNet(r, r.capital_usd * 25).net.toFixed(2) + '/h</p>' +
+      '<p class="exitline">' + exitLine(r) + '</p>' +
+      '<p class="farmline">' + r.farm_steps.length + '-step plan in the detail — click to open</p></article>';
+  }).join('') + '</div>';
   $('spotlight').innerHTML = '<h2 class="spothead">Top calls — ranked by expected value (launch value × fitted odds)</h2>' + spotPicks.map(function (r, i) {
     return '<article class="card" data-slug="' + esc(r.slug) + '"><div class="rk">' + spotLabels[i] + ' · rank ' + r.rank + ' (bootstrap ' + r.rank_low + '–' + r.rank_high + ')' + (r.watchlist ? ' · watchlist' : ' · early find') + ' · odds ' + r.odds_pct.toFixed(0) + '%</div>' +
       '<h3>' + esc(r.name) + '</h3><div class="iv">' + usd(r.implied_value_usd) + ' <span class="ivlab">expected = ' + usd(r.launch_value_usd) + ' launch value × ' + r.odds_pct.toFixed(0) + '% odds</span></div>' +
       '<p class="band">50% conformal band ' + usd(r.implied_low_usd) + '–' + usd(r.implied_high_usd) + ' · ' + esc(r.confidence.toLowerCase()) + ' confidence (' + r.peer_count + ' peers)</p>' +
       '<p>' + esc(r.category || 'Uncategorized') + ' · TVL ' + usd(r.tvl_usd) + ' · 7d ' + pct(r.change_7d) + ' · ' + (r.age_days == null ? 'age unrecorded' : r.age_days + 'd tokenless') + ' · ' + usd(r.density_per_1m) + ' EV per $1M TVL</p>' +
       '<p class="why">' + esc(thesisExcerpt(r)) + '</p>' +
-      '<p class="farmline">' + verdictChip(r) + ' $' + r.capital_usd + ' starter tier · ' + r.hold_days + '-day hold · expected farm return ' + usd(r.farm_ev_usd) + ' · ' + r.farm_steps.length + ' steps in the detail</p></article>';
+      '<p class="farmline">' + verdictChip(r) + ' $' + r.capital_usd + ' starter tier · ' + r.hold_days + '-day hold · expected farm return ' + usd(r.farm_ev_usd) + ' · ' + r.farm_steps.length + ' steps in the detail</p>' +
+      '<p class="exitline">' + exitLine(r) + '</p></article>';
   }).join('');
 
   // Analytics band: where the implied value sits, and how the field is moving
@@ -220,9 +248,25 @@
       '<p class="why">Logistic model on the snapshot’s own record (' + OV.launched + ' launched vs ' + OV.tokenless + ' tokenless). Terms kept after two held-out tests: ' + OV.coefficients.map(function (c) { return esc(c.label) + ' (' + (c.coef >= 0 ? '+' : '') + c.coef.toFixed(2) + ')'; }).join(' · ') + '. Held-out AUC ' + OV.loo_auc.toFixed(3) + ', Brier ' + OV.loo_brier.toFixed(3) + '; shuffled-label placebo AUC ' + OV.placebo_auc.toFixed(2) + ' (rejected). Bootstrap rank range ' + r.rank_low + '–' + r.rank_high + ' over 200 refits.</p>' +
       '<p class="why">Expected value = launch value × odds. Chain breadth (' + r.chains.join(', ') + ') and category heat were value-term candidates; the two-test table in the method view shows they failed a held-out test, so they shape readiness and risk notes, not price.</p>' +
       '<h4>Calibration peers</h4>' + peersTable(r) + risks;
+    var tierRows = [[r.capital_usd, 'starter'], [r.capital_usd * 5, 'serious'], [r.capital_usd * 25, 'whale']].map(function (t) {
+      var tn = tierNet(r, t[0]);
+      var v = tn.net >= 5 ? 'Farm' : tn.net >= 1 ? 'Watch' : 'Skip';
+      return '<tr><td><b>$' + t[0] + '</b> ' + t[1] + '</td><td>' + usd(tn.farmEv) + '</td><td>$' + tn.net.toFixed(2) + '/h</td><td>' + v + '</td></tr>';
+    }).join('');
+    var seriousNet = tierNet(r, r.capital_usd * 5).net;
+    var farmHead = r.farm_verdict === 'Skip'
+      ? '<h4>Watch plan — Skip at starter tier, ' + r.hold_days + '-day horizon</h4>' +
+        '<p class="why">At the $' + r.capital_usd + ' starter tier the expected return does not cover gas and time (' + verdictChip(r) + '). ' +
+        (seriousNet >= 1
+          ? 'It turns positive at the serious tier: $' + (r.capital_usd * 5) + ' nets $' + seriousNet.toFixed(2) + '/h. Farm it only at that size, or wait for the triggers below.'
+          : 'It stays Skip at every tier on today’s figures — size does not fix dilution here. Keep it on watch; farm only if TVL, odds or category heat move first.') +
+        ' The steps below are the plan to run if and when the verdict flips.</p>'
+      : '<h4>Farm plan — $' + r.capital_usd + ' starter tier, ' + r.hold_days + '-day hold</h4>';
     var farm =
-      '<h4>Farm plan — $' + r.capital_usd + ' starter tier, ' + r.hold_days + '-day hold</h4>' +
-      '<div class="tiers"><span><b>$' + r.capital_usd + '</b> starter</span><span><b>$' + r.capital_usd * 5 + '</b> serious</span><span><b>$' + r.capital_usd * 25 + '</b> whale</span></div>' +
+      farmHead +
+      '<table class="peers tiers"><thead><tr><th>Capital tier</th><th>Expected return</th><th>Net</th><th>Verdict</th></tr></thead><tbody>' + tierRows + '</tbody></table>' +
+      '<p class="barnote">Net = (expected return − ' + usd(r.farm_gas_usd) + ' chain-priced gas) ÷ ' + tierNet(r, r.capital_usd).hours.toFixed(1) + ' plan hours. Return scales with capital’s share of an assumed 2% of TVL actively farming, capped at the full 5% farmer allocation.</p>' +
+      '<p class="exitline"><b>Exit triggers:</b> ' + exitLine(r) + ' Any one unwinds the farm into the next row.</p>' +
       '<ol class="farm">' + r.farm_steps.map(farmItem).join('') + '</ol>';
     if (full) {
       return '<div class="fullgrid"><div>' + intro + factors + '</div><div>' + farm + '</div></div>' +
@@ -305,6 +349,7 @@
     '<p class="barnote">A term ships only if removing it raises BOTH errors. Uncertainty: the 50% conformal band is ±×' + Math.exp(VV.conformal_q50).toFixed(1) + ' (half of traded peers priced within that factor leave-one-out; measured coverage ' + Math.round(VV.conformal_coverage * 100) + '%). Rank ranges come from 200 seeded bootstrap refits of the odds model.</p>' +
     '<h3>Farm verdicts: costed, in $/hour</h3>' +
     '<p>Assumptions, stated so the arithmetic can be checked: a launch allocates 5% of launch value to farmers, shared pro-rata by dollar-days among an assumed 2% of TVL actively farming. Expected farm return = EV × 5% × (starter capital / (2% × TVL)). Net per hour subtracts the chain-priced gas budget (Ethereum ~$6/tx, L2s ~$0.30) and divides by plan hours (setup + weekly rotations). Verdict: Farm ≥ $5/h, Watch $1–5/h, Skip below. A huge protocol can be a Skip at starter tier — its gas and dilution eat the expected return — and the board prints that instead of flattering it.</p>' +
+    (farmNow.length ? '<p>Worked example, the board’s best starter farm: <b>' + esc(farmNow[0].name) + '</b> (rank ' + farmNow[0].rank + ', EV ' + usd(farmNow[0].implied_value_usd) + '). Farmer allocation 5% × EV = ' + usd(farmNow[0].implied_value_usd * 0.05) + '; a $' + farmNow[0].capital_usd + ' starter position is ' + (100 * Math.min(farmNow[0].capital_usd / Math.max(0.02 * farmNow[0].tvl_usd, 1), 1)).toFixed(4) + '% of the assumed farming pool (2% × ' + usd(farmNow[0].tvl_usd) + ' TVL), so expected return = ' + usd(farmNow[0].farm_ev_usd) + '. Minus ' + usd(farmNow[0].farm_gas_usd) + ' gas over ' + tierNet(farmNow[0], farmNow[0].capital_usd).hours.toFixed(1) + ' plan hours = <b>$' + farmNow[0].farm_net_per_hour.toFixed(2) + '/h</b>, verdict Farm. Every row’s detail view prints the same arithmetic at starter, serious and whale tiers, with numeric exit triggers.</p>' : '') +
     '<div class="factors">' +
     '<div class="factor"><b>Multiple · traded-peer median</b>What the market already pays per TVL dollar in this category. A pre-token protocol is priced as if it launched at that rate.</div>' +
     '<div class="factor"><b>Growth · 7d change</b>Clamped ' + m.growth_floor + '%..+' + m.growth_cap + '%, weighted ×' + m.growth_weight + '. Momentum is the earliest public signal, and each row shows its board percentile.</div>' +
